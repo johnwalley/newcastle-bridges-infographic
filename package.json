@@ -21,7 +21,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest",
-    "deploy": "yarn build && npx wrangler@4 pages deploy --branch master"
+    "deploy": "yarn build && npx wrangler@4 deploy"
   },
   "packageManager": "yarn@1.22.22",
   "type": "module",
