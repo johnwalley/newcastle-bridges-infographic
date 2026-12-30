@@ -1,26 +1,27 @@
 import React from "react";
 import styled from "styled-components";
-import ReactGA from "react-ga";
-import Typography from "@material-ui/core/Typography";
-import Dialog from "@material-ui/core/Dialog";
-import { makeStyles } from "@material-ui/core/styles";
-import DialogContent from "@material-ui/core/DialogContent";
-import DialogContentText from "@material-ui/core/DialogContentText";
-import MuiDialogTitle from "@material-ui/core/DialogTitle";
-import IconButton from "@material-ui/core/IconButton";
-import CloseIcon from "@material-ui/icons/Close";
-import useMediaQuery from "@material-ui/core/useMediaQuery";
-import { useTheme } from "@material-ui/core/styles";
-import { withStyles } from "@material-ui/core/styles";
-import InfoIcon from "@material-ui/icons/Info";
-import Popover from "@material-ui/core/Popover";
+import {
+  Dialog,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+  IconButton,
+  Popover,
+  Typography,
+  useMediaQuery,
+  useTheme,
+} from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
+import InfoIcon from "@mui/icons-material/Info";
 import FactsAndFiguresTable from "./FactsAndFiguresTable";
 import SimpleMap from "./SimpleMap";
 import ImageGridList from "./ImageGridList";
 import "./App.css";
 
-ReactGA.initialize("UA-152930549-1");
-ReactGA.pageview(window.location.pathname + window.location.search);
+const bridgeImages = import.meta.glob("./assets/*.jpg", {
+  eager: true,
+  import: "default",
+});
 
 const SectionHeader = styled.div`
   font-family: "Crimson Text", serif;
@@ -199,32 +200,14 @@ const bridges = [
   }
 ];
 
-const useStyles = makeStyles(theme => ({
-  typography: {
-    padding: theme.spacing(2)
-  },
-  button: {
-    padding: 0,
-    margin: theme.spacing(1),
-    color: "white"
-  }
-}));
-
 function App() {
-  const classes = useStyles();
   const [open, setOpen] = React.useState(false);
   const [name, setName] = React.useState("Tyne Bridge");
   const theme = useTheme();
-  const fullScreen = useMediaQuery(theme.breakpoints.down("sm"));
+  const fullScreen = useMediaQuery(theme.breakpoints.down("md"));
   const [anchorEl, setAnchorEl] = React.useState(null);
 
-  const handleClickOpen = name => {
-    ReactGA.event({
-      category: "Map",
-      action: "Bridge click",
-      label: name
-    });
-
+  const handleClickOpen = (name) => {
     setOpen(true);
     setName(name);
   };
@@ -233,7 +216,7 @@ function App() {
     setOpen(false);
   };
 
-  const handlePopupClick = event => {
+  const handlePopupClick = (event) => {
     setAnchorEl(event.currentTarget);
   };
 
@@ -244,45 +227,14 @@ function App() {
   const popupOpen = Boolean(anchorEl);
   const id = popupOpen ? "simple-popover" : undefined;
 
-  const bridge = bridges.find(d => d.name === name);
-
-  const styles = theme => ({
-    root: {
-      margin: 0,
-      padding: theme.spacing(2)
-    },
-    closeButton: {
-      position: "absolute",
-      right: theme.spacing(1),
-      top: theme.spacing(1),
-      color: theme.palette.grey[500]
-    }
-  });
-
-  const DialogTitle = withStyles(styles)(props => {
-    const { children, classes, onClose, ...other } = props;
-    return (
-      <MuiDialogTitle disableTypography className={classes.root} {...other}>
-        <Typography variant="h6">{children}</Typography>
-        {onClose ? (
-          <IconButton
-            aria-label="close"
-            className={classes.closeButton}
-            onClick={onClose}
-          >
-            <CloseIcon />
-          </IconButton>
-        ) : null}
-      </MuiDialogTitle>
-    );
-  });
+  const bridge = bridges.find((d) => d.name === name);
 
   return (
     <div className="App">
       <SectionHeader>
         <h2>Tyne Bridges</h2>
       </SectionHeader>
-      <SimpleMap onClick={name => handleClickOpen(name)} />
+      <SimpleMap onClick={(name) => handleClickOpen(name)} />
       <SectionHeader>
         <h2>Facts and figures</h2>
       </SectionHeader>
@@ -291,12 +243,12 @@ function App() {
         <h2>
           Historical photos
           <IconButton
-            className={classes.button}
+            sx={{ p: 0, m: 1, color: "white" }}
             size="small"
             aria-label="info"
             onClick={handlePopupClick}
           >
-            <InfoIcon style={{ color: "white !important" }} />
+            <InfoIcon />
           </IconButton>
         </h2>
         <Popover
@@ -306,14 +258,14 @@ function App() {
           onClose={handlePopupClose}
           anchorOrigin={{
             vertical: "bottom",
-            horizontal: "center"
+            horizontal: "center",
           }}
           transformOrigin={{
             vertical: "top",
-            horizontal: "center"
+            horizontal: "center",
           }}
         >
-          <Typography className={classes.typography}>
+          <Typography sx={{ p: 2 }}>
             Sources: Newcastle Libraries, Tyne & Wear Archives & Museums
           </Typography>
         </Popover>
@@ -323,20 +275,30 @@ function App() {
         fullScreen={fullScreen}
         open={open}
         onClose={handleClose}
-        aria-labelledby="responsive-dialog-title"
+        aria-labelledby="bridge-dialog-title"
       >
-        <DialogTitle id="customized-dialog-title" onClose={handleClose}>
+        <DialogTitle id="bridge-dialog-title" sx={{ m: 0, p: 2, pr: 7 }}>
           {name}
         </DialogTitle>
+        <IconButton
+          aria-label="close"
+          onClick={handleClose}
+          sx={{
+            position: "absolute",
+            right: 8,
+            top: 8,
+            color: (theme) => theme.palette.grey[500],
+          }}
+        >
+          <CloseIcon />
+        </IconButton>
         <DialogContent>
           <img
-            src={require(`./assets/${
-              bridge.id ? bridge.id + ".jpg" : "tyne_bridge.jpeg"
-            }`)}
+            src={bridgeImages[`./assets/${bridge.id}.jpg`]}
             alt={bridge.name}
             style={{ width: "100%" }}
           />
-          <DialogContentText>{bridge.content}</DialogContentText>
+          <DialogContentText component="div">{bridge.content}</DialogContentText>
         </DialogContent>
       </Dialog>
     </div>

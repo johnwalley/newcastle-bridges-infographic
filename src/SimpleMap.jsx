@@ -1,7 +1,7 @@
 import {
   CircleMarker,
   LayerGroup,
-  Map,
+  MapContainer,
   Marker,
   Polyline,
   TileLayer,
@@ -14,6 +14,17 @@ import styled from "styled-components";
 
 const MARKER_RADIUS = 48;
 
+const icons = import.meta.glob("./assets/*_{128x128,256x256}.jpg", {
+  eager: true,
+  import: "default",
+});
+
+const bridgeIcon = (id) =>
+  new LeafIcon({
+    iconUrl: icons[`./assets/${id}_128x128.jpg`],
+    iconRetinaUrl: icons[`./assets/${id}_256x256.jpg`],
+  });
+
 const LeafIcon = L.Icon.extend({
   options: {
     iconAnchor: [MARKER_RADIUS, MARKER_RADIUS],
@@ -22,7 +33,7 @@ const LeafIcon = L.Icon.extend({
   },
 });
 
-const StyledMap = styled(Map)`
+const StyledMap = styled(MapContainer)`
   width: 100vw;
   height: 76vmin;
 
@@ -75,10 +86,7 @@ const SimpleExample = ({ onClick }) => {
     {
       name: "Gateshead Millennium Bridge",
       position: [54.969964, -1.599182],
-      icon: new LeafIcon({
-        iconUrl: require("./assets/gateshead_millennium_bridge_128x128.jpg"),
-        iconRetinaUrl: require("./assets/gateshead_millennium_bridge_256x256.jpg"),
-      }),
+      icon: bridgeIcon("gateshead_millennium_bridge"),
       content: (
         <p>
           The <strong>Gateshead Millennium Bridge</strong> is a pedestrian and
@@ -101,10 +109,7 @@ const SimpleExample = ({ onClick }) => {
     {
       name: "Tyne Bridge",
       position: [54.968104, -1.606167],
-      icon: new LeafIcon({
-        iconUrl: require("./assets/tyne_bridge_128x128.jpg"),
-        iconRetinaUrl: require("./assets/tyne_bridge_256x256.jpg"),
-      }),
+      icon: bridgeIcon("tyne_bridge"),
       content: (
         <p>
           The <strong>Tyne Bridge</strong> is a through arch bridge over the
@@ -124,10 +129,7 @@ const SimpleExample = ({ onClick }) => {
     {
       name: "Swing Bridge",
       position: [54.967575, -1.607586],
-      icon: new LeafIcon({
-        iconUrl: require("./assets/swing_bridge_128x128.jpg"),
-        iconRetinaUrl: require("./assets/swing_bridge_256x256.jpg"),
-      }),
+      icon: bridgeIcon("swing_bridge"),
       content: (
         <p>
           A <strong>swing</strong> bridge is a movable bridge that has as its
@@ -154,10 +156,7 @@ const SimpleExample = ({ onClick }) => {
     {
       name: "High Level Bridge",
       position: [54.967008, -1.608637],
-      icon: new LeafIcon({
-        iconUrl: require("./assets/high_level_bridge_128x128.jpg"),
-        iconRetinaUrl: require("./assets/high_level_bridge_256x256.jpg"),
-      }),
+      icon: bridgeIcon("high_level_bridge"),
       content: (
         <p>
           The <strong>Gateshead Millennium Bridge</strong> is a pedestrian and
@@ -187,10 +186,7 @@ const SimpleExample = ({ onClick }) => {
         </>
       ),
       position: [54.964493, -1.613873],
-      icon: new LeafIcon({
-        iconUrl: require("./assets/queen_elizabeth_ii_metro_bridge_128x128.jpg"),
-        iconRetinaUrl: require("./assets/queen_elizabeth_ii_metro_bridge_256x256.jpg"),
-      }),
+      icon: bridgeIcon("queen_elizabeth_ii_metro_bridge"),
       content: (
         <p>
           The <strong>Queen Elizabeth II Bridge</strong> carries the Tyne and
@@ -206,10 +202,7 @@ const SimpleExample = ({ onClick }) => {
     {
       name: "King Edward VII Bridge",
       position: [54.963213, -1.616214],
-      icon: new LeafIcon({
-        iconUrl: require("./assets/king_edward_vii_bridge_128x128.jpg"),
-        iconRetinaUrl: require("./assets/king_edward_vii_bridge_256x256.jpg"),
-      }),
+      icon: bridgeIcon("king_edward_vii_bridge"),
       content: (
         <p>
           The <strong>King Edward VII Bridge</strong> spans the River Tyne
@@ -236,10 +229,7 @@ const SimpleExample = ({ onClick }) => {
     {
       name: "Redheugh Bridge",
       position: [54.962073, -1.618839],
-      icon: new LeafIcon({
-        iconUrl: require("./assets/redheugh_bridge_128x128.jpg"),
-        iconRetinaUrl: require("./assets/redheugh_bridge_256x256.jpg"),
-      }),
+      icon: bridgeIcon("redheugh_bridge"),
       direction: "top",
       offset: [0, -MARKER_RADIUS],
       positionOffset: [-0.006, -0.003],
@@ -270,14 +260,13 @@ const SimpleExample = ({ onClick }) => {
                 d.position[1] + (d.positionOffset ? d.positionOffset[1] : 0.0),
               ]}
               icon={d.icon}
-              onClick={() => onClick(d.name)}
+              eventHandlers={{ click: () => onClick(d.name) }}
             >
               <Tooltip
                 direction={d.direction || "left"}
                 offset={d.offset || [24, 0]}
                 opacity={1}
                 permanent
-                onClick={(e) => console.log(e)}
               >
                 {d.label || d.name}
               </Tooltip>
@@ -285,10 +274,8 @@ const SimpleExample = ({ onClick }) => {
             <CircleMarker
               center={d.position}
               radius={4}
-              stroke={false}
-              color="red"
-              fillOpacity={1}
-            ></CircleMarker>
+              pathOptions={{ stroke: false, color: "red", fillOpacity: 1 }}
+            />
             <Polyline
               positions={[
                 d.position,
@@ -297,8 +284,7 @@ const SimpleExample = ({ onClick }) => {
                   d.position[1] + (d.positionOffset ? d.positionOffset[1] : 0),
                 ],
               ]}
-              color="red"
-              weight={1}
+              pathOptions={{ color: "red", weight: 1 }}
             />
           </React.Fragment>
         ))}
